@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAMETA CRM</title>
+
+<style>
+body{
+    margin:0;
+    font-family:sans-serif;
+    background:linear-gradient(135deg,#061a3a,#0b2a5a);
+    color:white;
+    display:flex;
+    justify-content:center;
+    padding:30px;
+}
+
+.container{
+    width:100%;
+    max-width:800px;
+    background:rgba(255,255,255,0.08);
+    padding:20px;
+    border-radius:20px;
+    backdrop-filter: blur(15px);
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    border-radius:8px;
+    border:none;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    margin-top:15px;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid rgba(255,255,255,0.2);
+    padding:8px;
+    text-align:center;
+}
+
+.hidden{display:none;}
+.logout{background:red;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2 style="text-align:center;">CRM УЧЕНИКОВ</h2>
+
+<div id="loginBox">
+    <h3>Вход</h3>
+    <input type="password" id="password" placeholder="Пароль">
+    <button onclick="login()">Войти</button>
+</div>
+
+<div id="app" class="hidden">
+
+<h3>Добавить ученика</h3>
+
+<form id="form">
+<input id="name" placeholder="Имя" required>
+<input id="age" placeholder="Возраст" type="number" required>
+<input id="whatsapp" placeholder="WhatsApp" required>
+<input id="birthCertificate" placeholder="Свидетельство" required>
+<input id="medicalCertificate" placeholder="Мед справка" required>
+
+<select id="course" required>
+<option value="">Курс</option>
+<option>Frontend</option>
+<option>Backend</option>
+<option>Full Stack</option>
+</select>
+
+<button type="submit">Отправить</button>
+</form>
+
+<button onclick="loadStudents()">Загрузить учеников</button>
+
+<table>
+<thead>
+<tr>
+<th>Имя</th>
+<th>Возраст</th>
+<th>WhatsApp</th>
+<th>Курс</th>
+<th>Дата</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+
+<button class="logout" onclick="logout()">Выйти</button>
+
+</div>
+
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzYCy1zSpIMwLI7OQXfPJDIs9y_62Mc5-duWqAEvd-JEf3H-BabqXbrLeLDsehYfVy0uQ/exec";
+const PASSWORD = "1234";
+
+function login(){
+    const p = document.getElementById("password").value;
+    if(p === PASSWORD){
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("app").classList.remove("hidden");
+    } else {
+        alert("Неверный пароль");
+    }
+}
+
+function logout(){
+    location.reload();
+}
+
+document.getElementById("form").addEventListener("submit", async (e)=>{
+    e.preventDefault();
+
+    const payload = {
+        name: name.value,
+        age: age.value,
+        whatsapp: whatsapp.value,
+        birthCertificate: birthCertificate.value,
+        medicalCertificate: medicalCertificate.value,
+        course: course.value
+    };
+
+    await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(payload)
+    });
+
+    alert("Добавлено!");
+    e.target.reset();
+});
+
+async function loadStudents(){
+    const res = await fetch(SCRIPT_URL);
+    const data = await res.json();
+
+    const table = document.getElementById("table");
+    table.innerHTML = "";
+
+    for(let i=1;i<data.length;i++){
+        const r = data[i];
+
+        table.innerHTML += `
+        <tr>
+            <td>${r[0] || ""}</td>
+            <td>${r[1] || ""}</td>
+            <td>${r[2] || ""}</td>
+            <td>${r[5] || ""}</td>
+            <td>${r[6] || ""}</td>
+        </tr>`;
+    }
+}
+</script>
+
+</body>
+</html>
